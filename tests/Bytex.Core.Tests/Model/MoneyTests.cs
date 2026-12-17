@@ -210,6 +210,20 @@ public class MoneyTests
         Assert.NotEqual(a, new Money(1.01m, Currencies.USD));
     }
 
+    // "usdt" and "USDT" name the same asset. A lower-case code in a config file (startingBalances goes through
+    // Money.Parse) must not become a second, unrelated currency that cannot be added to the first.
+    // 100 + 1 is 101 USDT whichever way the code is written.
+    [Fact]
+    public void Parse_reads_the_currency_code_without_regard_to_case()
+    {
+        Money lower = Money.Parse("100 usdt");
+        Money upper = Money.Parse("1 USDT");
+
+        Money sum = lower + upper;
+
+        Assert.Equal(Money.Parse("101 USDT"), sum);
+    }
+
     [Fact]
     public void Zero_is_zero_in_the_requested_currency()
     {
